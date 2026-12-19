@@ -1,3 +1,4 @@
+{{- $tag := ternary "" .Values.image.tag (eq .Values.image.tag nil) -}}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -22,7 +23,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: gofs
-          image: {{ printf "%s:%s" .Values.image.repository (.Values.image.tag | toString | default .Chart.AppVersion) | quote }}
+          image: {{ printf "%s:%s" .Values.image.repository ($tag | toString | default .Chart.AppVersion) | quote }}
           imagePullPolicy: {{ .Values.image.pullPolicy | quote }}
           securityContext:
             allowPrivilegeEscalation: false

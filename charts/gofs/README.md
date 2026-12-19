@@ -21,7 +21,7 @@ The container runs as UID and GID 65532 and needs read access to the files.
 Replace `public-files` with the claim name.
 
 ```sh
-helm upgrade files ./charts/gofs --set existingClaim=public-files --wait
+helm upgrade files ./charts/gofs --set-string existingClaim=public-files --wait
 ```
 
 The Pod restarts during upgrades that change its configuration. The volume stays read-only, even with the advanced theme.

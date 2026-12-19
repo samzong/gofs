@@ -17,7 +17,7 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
       - name: Package and render the Helm chart
@@ -25,8 +25,8 @@ jobs:
           helm lint --strict charts/gofs
           helm package charts/gofs --destination "$RUNNER_TEMP"
           helm template files "$RUNNER_TEMP"/gofs-*.tgz > /dev/null
-          helm template files "$RUNNER_TEMP"/gofs-*.tgz --set existingClaim=public-files > /dev/null
-      - uses: actions/upload-artifact@v4
+          helm template files "$RUNNER_TEMP"/gofs-*.tgz --set-string existingClaim=public-files > /dev/null
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: gofs-chart
           path: ${{ runner.temp }}/gofs-*.tgz
