@@ -1,0 +1,65 @@
+{{- $tag := ternary "" .Values.image.tag (eq .Values.image.tag nil) -}}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gofs-{{ .Release.Name | replace "." "-" }}
+spec:
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: gofs
+      app.kubernetes.io/instance: {{ .Release.Name | quote }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: gofs
+        app.kubernetes.io/instance: {{ .Release.Name | quote }}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: gofs
+          image: {{ printf "%s:%s" .Values.image.repository ($tag | toString | default .Chart.AppVersion) | quote }}
+          imagePullPolicy: {{ .Values.image.pullPolicy | quote }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          ports:
+            - name: http
+              containerPort: 8000
+          env:
+            - name: GOFS_THEME
+              value: {{ .Values.config.theme | quote }}
+            - name: GOFS_SHOW_HIDDEN
+              value: {{ .Values.config.showHidden | quote }}
+            - name: GOFS_ENABLE_WEBDAV
+              value: {{ .Values.config.enableWebdav | quote }}
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          volumeMounts:
+            - name: data
+              mountPath: /data
+              readOnly: true
+      volumes:
+        - name: data
+          {{- if .Values.existingClaim }}
+          persistentVolumeClaim:
+            claimName: {{ .Values.existingClaim | quote }}
+            readOnly: true
+          {{- else }}
+          emptyDir: {}
+          {{- end }}

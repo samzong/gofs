@@ -1,0 +1,6 @@
+apiVersion: v2
+name: gofs
+description: Serve public files over HTTP from a read-only volume.
+version: 0.1.0
+appVersion: "v0.4.1"
+home: https://github.com/samzong/gofs

@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: gofs-{{ .Release.Name | replace "." "-" }}
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: gofs
+    app.kubernetes.io/instance: {{ .Release.Name | quote }}
+  ports:
+    - name: http
+      port: {{ .Values.service.port | int }}
+      targetPort: http
