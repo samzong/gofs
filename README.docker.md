@@ -254,60 +254,10 @@ spec:
   - port: 8000
 ```
 
-### Helm Chart Values Example
+### Helm chart
 
-```yaml
-# values.yaml
-image:
-  repository: samzong/gofs
-  tag: latest
-  pullPolicy: IfNotPresent
-
-service:
-  type: ClusterIP
-  port: 80
-  targetPort: 8000
-
-ingress:
-  enabled: true
-  className: nginx
-  annotations:
-    nginx.ingress.kubernetes.io/client-max-body-size: "100m"
-  hosts:
-    - host: files.example.com
-      paths:
-        - path: /
-          pathType: Prefix
-  tls:
-    - secretName: gofs-tls
-      hosts:
-        - files.example.com
-
-config:
-  theme: advanced
-  showHidden: false
-  enableWebdav: true
-  auth: ""  # username:password format
-
-persistence:
-  enabled: true
-  storageClass: ""
-  accessMode: ReadWriteOnce
-  size: 10Gi
-  mountPath: /data
-
-resources:
-  requests:
-    memory: 64Mi
-    cpu: 100m
-  limits:
-    memory: 256Mi
-    cpu: 500m
-
-nodeSelector: {}
-tolerations: []
-affinity: {}
-```
+Use the [gofs Helm chart](https://github.com/samzong/gofs/tree/main/charts/gofs) to serve public files in Kubernetes.
+The chart mounts an empty directory by default. Set `existingClaim` to mount an existing PersistentVolumeClaim read-only.
 
 ## Configuration
 

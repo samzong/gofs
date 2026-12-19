@@ -1,0 +1,16 @@
+image:
+  repository: ghcr.io/samzong/gofs
+  tag: ""
+  pullPolicy: IfNotPresent
+
+service:
+  port: 80
+
+existingClaim: ""
+
+config:
+  theme: default
+  showHidden: false
+  enableWebdav: false
+
+resources: {}

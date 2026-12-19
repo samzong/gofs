@@ -106,7 +106,7 @@ Flags have GOFS\_\* env twins (flags win):
 
 ## Examples
 
-See examples for Docker and Kubernetes manifests.
+See examples for Docker and Kubernetes manifests. For Helm, see the [gofs chart](charts/gofs).
 
 ## License
 

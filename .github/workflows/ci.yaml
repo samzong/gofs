@@ -12,6 +12,26 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  chart:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Package and render the Helm chart
+        run: |
+          helm lint --strict charts/gofs
+          helm package charts/gofs --destination "$RUNNER_TEMP"
+          helm template files "$RUNNER_TEMP"/gofs-*.tgz > /dev/null
+          helm template files "$RUNNER_TEMP"/gofs-*.tgz --set existingClaim=public-files > /dev/null
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gofs-chart
+          path: ${{ runner.temp }}/gofs-*.tgz
+          if-no-files-found: error
+
   # Quality checks for PR and main branch
   check:
     runs-on: ubuntu-latest
